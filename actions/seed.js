@@ -5,6 +5,7 @@ import { subDays } from "date-fns";
 const ACCOUNT_ID = "ab51657b-75de-4e22-b89c-853066d2b710";
 const USER_ID = "c83d0729-7363-46ac-9061-e6e7ceb77281";
 
+// Category configuration
 const CATEGORIES = {
   INCOME: [
     { name: "salary", range: [5000, 8000] },
@@ -26,10 +27,12 @@ const CATEGORIES = {
   ],
 };
 
+// Generate random amount within range
 function getRandomAmount(min, max) {
   return Number((Math.random() * (max - min) + min).toFixed(2));
 }
 
+// Get random category & amount
 function getRandomCategory(type) {
   const categories = CATEGORIES[type];
   const category = categories[Math.floor(Math.random() * categories.length)];
@@ -37,8 +40,17 @@ function getRandomCategory(type) {
   return { category: category.name, amount };
 }
 
+// Main seed function
 export async function seedTransactions() {
-  // ✅ Lazy import Prisma only when function is called
+  // 🛑 Prevent accidental production use
+  if (process.env.NODE_ENV === "production") {
+    return {
+      success: false,
+      message: "Seeding is disabled in production environment",
+    };
+  }
+
+  // ✅ Lazy import Prisma client
   const { db } = await import("@/lib/prisma");
 
   try {
@@ -73,7 +85,11 @@ export async function seedTransactions() {
 
     await db.$transaction(async (tx) => {
       await tx.transaction.deleteMany({ where: { accountId: ACCOUNT_ID } });
-      await tx.transaction.createMany({ data: transactions });
+
+      await tx.transaction.createMany({
+        data: transactions,
+      });
+
       await tx.account.update({
         where: { id: ACCOUNT_ID },
         data: { balance: totalBalance },
