@@ -4,8 +4,8 @@ import { auth } from "@clerk/nextjs/server";
 import { db } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import aj from "@/lib/arcjet";
-import { request } from "@arcjet/next";
+//import aj from "@/lib/arcjet";
+//import { request } from "@arcjet/next";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
@@ -20,7 +20,7 @@ export async function createTransaction(data) {
     const { userId } = await auth();
     if (!userId) throw new Error("Unauthorized");
 
-    // Get request data for ArcJet
+  /*  // Get request data for ArcJet
     const req = await request();
 
     // Check rate limit
@@ -45,6 +45,8 @@ export async function createTransaction(data) {
 
       throw new Error("Request blocked");
     }
+
+    */
 
     const user = await db.user.findUnique({
       where: { clerkUserId: userId },
